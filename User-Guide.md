@@ -225,3 +225,173 @@ log4j的配置，logback可同理参考
 ![](https://github.com/asyuanbo/clapton/blob/master/docs/u6.jpg)
 ### 列表功能说明
 ![](https://github.com/asyuanbo/clapton/blob/master/docs/u7.jpg)
+## 关于sql自定义标签编写 
+clapton支持自定义sql标签，开发如下
+### sql.xml
+在sqlxml中，你首先要定义，你的自定义标签名字、属性、内容
+``` xml
+<select id="6710735" resultType="java.util.HashMap" parameterType="java.util.HashMap">
+       select column from table
+       <where>
+        <roleData resourceId="6710735">
+            1=-1
+        </roleData>
+       </where>
+   </select>
+```
+如例子中，定义了标签名字roleData，属性resourceId，内容1=-1
+### SqlNode
+创建一个类实现SqlNode接口
+``` java
+/**
+ * RoleDataSqlNode.java
+ * 
+ * @author suyuanbo
+ */
+public class RoleDataSqlNode implements SqlNode {
+
+	//标签resourceId的值
+	private Long resourceId;
+	//内容
+	private String text;
+
+	public RoleDataSqlNode(Long resourceId, String text) {
+		this.resourceId = resourceId;
+		this.text = text;
+	}
+
+	@Override
+	public boolean apply(DynamicContext context) {
+		String scope;
+		if (true) {
+			// 可以查询所有对象
+			scope = "1=1";
+		} else {
+			scope = text;
+		}
+		context.appendSql(scope);
+		return true;
+	}
+
+}
+```
+### NodeHandler
+创建一个类实现NodeHandler接口
+``` java
+/**
+ * RoleDataHandler.java
+ * 
+ * @author suyuanbo
+ */
+public class RoleDataHandler implements NodeHandler {
+
+    public RoleDataHandler() {
+    }
+
+    @Override
+    public void handleNode(XNode nodeToHandle, List<SqlNode> targetContents, XMLScriptBuilder xmlScriptBuilder) {
+	    //标签上自定义的属性
+        String resourceId = nodeToHandle.getStringAttribute("resourceId");
+        //标签里包含的内容
+        String body = nodeToHandle.getStringBody("");
+        //自定义SqlNode对象构造
+        SqlNode roleDataSqlNode = new RoleDataSqlNode(Long.valueOf(resourceId), body);
+        targetContents.add(roleDataSqlNode);
+    }
+
+}
+```
+### config.xml
+```xml
+<import name="roleData" class="com.yuanbo.uitool.sqlNode.RoleDataHandler"/>
+```
+## 关于transformer转换器编写 
+### Transformer 
+```java
+public class Transformer {
+
+
+    /**
+     * 
+     * @param datas 参数对象固定为ArrayList<Object>类型
+     */
+    public static void transform(ArrayList<Object> datas) {
+        //进行datas结果集的装换操作
+    }
+
+}
+
+```
+
+### sql.xml
+transformer属性填写刚刚建的class.method
+```xml
+<select id="6710675" resultType="java.util.HashMap"
+		parameterType="java.util.HashMap"
+		transformer="com.yuanbo.uitool.impl.NoticeListTransformer.transform">
+```
+## 如何提升sql性能 
+### 1、不要将函数结果字段作为查询条件
+在以往的列表开发中，我们经常看到这样一些sql
+``` sql
+select *
+  from (SELECT P.ID,
+               (P.TIME - 16 / 24) TIME_PST
+          FROM TABLE P)
+ where TIME_PST >= to_date('2017-09-24', 'yyyy-MM-dd')
+```
+我们来看一下执行计划
+
+很明显，并没有走索引
+
+如果我们换一种写法
+``` sql
+SELECT P.ID,
+       (P.TIME - 16 / 24) TIME_PST
+  FROM TABLE P
+ where P.TIME >= to_date('2017-09-24', 'yyyy-MM-dd') + 16 / 24
+```
+我们来看一下执行计划
+
+走索引！
+所以，在clapton中，如遇到这样情况，应该如下写法
+```xml
+<select id="xxxxx" resultType="java.util.HashMap" parameterType="java.util.HashMap">
+		SELECT P.ID,
+                       (P.TIME - 16 / 24) TIME_PST
+                       FROM TABLE P
+		<where>
+			<if test="ge_TIME_PST != null">
+				P.TIME >= to_date(#{ge_TIME_PST}, 'yyyy-MM-dd') + 16/24
+			</if>
+		</where>
+	</select>
+```
+### 2、不要将子查询字段作为查询条件
+看这样一个sql
+```sql
+select * from (
+SELECT TA.CONTRACTOR_ID,
+       (SELECT FULLNAME
+          FROM USER U
+         WHERE U.USER_ID = TA.CONTRACTOR_ID) SIGN_NAME
+  FROM ORDER TA
+) where SIGN_NAME like '%张三%'
+```
+看一下执行计划
+
+再看这样一个sql
+```sql
+SELECT TA.CONTRACTOR_ID,
+       (SELECT FULLNAME
+          FROM USER U
+         WHERE U.USER_ID = TA.CONTRACTOR_ID) SIGN_NAME
+  FROM ORDER TA
+  where  TA.CONTRACTOR_ID ='1002312'
+```
+看一下执行计划
+
+明显可见，走索引，耗费和基数减少。即使在没有索引的情况下，基数也会减少。
+
+思考：用户需要模糊查询叫'张三'的数据么？
+其实用户并不需要模糊查询，想要的只是'张三'这个人的数据。变换思路，先用人员控件把'张三'的id查出，在传入sql查询
