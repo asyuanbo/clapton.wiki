@@ -174,48 +174,54 @@ log4j的配置，logback可同理参考
 
 ### web控制台配置说明
 1. 访问web系统 点击列表配置 
+![](https://github.com/asyuanbo/clapton/blob/master/docs/u1.jpg)
 2. 点击新建
+![](https://github.com/asyuanbo/clapton/blob/master/docs/u2.jpg)
 3. 选择你要进行配置的系统以及ip 
+![](https://github.com/asyuanbo/clapton/blob/master/docs/u3.jpg)
 4. 选择sqlId
+![](https://github.com/asyuanbo/clapton/blob/master/docs/u4.jpg)
 5. 进行页面配置
-
+![](https://github.com/asyuanbo/clapton/blob/master/docs/u5.jpg)
 **entity一些参数说明**
 
-&nbsp;&nbsp;**标题:**列表顶部显示的标题
+&nbsp;&nbsp;**标题:** 列表顶部显示的标题
 
-&nbsp;&nbsp;**模板:**给各个业务系统配置的id
+&nbsp;&nbsp;**模板:** 给各个业务系统配置的id
 
-&nbsp;&nbsp;**总数限制:**如设置10000，数据超过10000时，只显示10000，不填则不限制
+&nbsp;&nbsp;**总数限制:** 如设置10000，数据超过10000时，只显示10000，不填则不限制
 
 &nbsp;&nbsp;**默认是否查询:** 关闭时，打开列表不进行自动查数据
 
-&nbsp;&nbsp;**默认是否查询数量：**关闭时，打开列表不执行count语句
+&nbsp;&nbsp;**默认是否查询数量:** 关闭时，打开列表不执行count语句
 
-&nbsp;&nbsp;**查询后是否查询数量：**关闭时，查询不执行count语句
+&nbsp;&nbsp;**查询后是否查询数量:** 关闭时，查询不执行count语句
 
-&nbsp;&nbsp;**翻页后是否查询数量：**关闭时，翻页不执行count语句
+&nbsp;&nbsp;**翻页后是否查询数量:** 关闭时，翻页不执行count语句
 
-&nbsp;&nbsp;**刷新是否查询数量：**关闭时，刷新不执行count语句
+&nbsp;&nbsp;**刷新是否查询数量:** 关闭时，刷新不执行count语句
 
-&nbsp;**field一些参数说明： **
+&nbsp;**field一些参数说明:**
 
-&nbsp;&nbsp;** 字段: **sql column，可自定义，最终体现到列表页面的元素name
+&nbsp;&nbsp;**字段:** sql column，可自定义，最终体现到列表页面的元素name
 
-&nbsp;&nbsp;** 表字段: **对应库表哪个字段，即查询时，会按这个值进行查询，若不填，则按sqlxml里标签拼接Sql
+&nbsp;&nbsp;**表字段:** 对应库表哪个字段，即查询时，会按这个值进行查询，若不填，则按sqlxml里标签拼接Sql
 
-&nbsp;&nbsp;** 查询类型: **精确(=) 模糊(like) 区间(<= >=) 属于(in)
+&nbsp;&nbsp;**查询类型:** 精确(=) 模糊(like) 区间(<= >=) 属于(in)
 
-&nbsp;&nbsp;** 下拉: ** 参数下拉选项，可以是Sql,可以是java方法，**注意：Sql中有动态参数时不能选Sql&缓存**
+&nbsp;&nbsp;**下拉:** 参数下拉选项，可以是Sql,可以是java方法，**注意：Sql中有动态参数时不能选Sql&缓存**
 
-&nbsp;&nbsp;** 显示控件： **
+&nbsp;&nbsp;**显示控件:**
 
-&nbsp;&nbsp;&nbsp;&nbsp;link：超链接显示	cstlink：自定义链接	checkbox：勾选框 1:勾选0:不勾选	
+&nbsp;&nbsp;&nbsp;&nbsp;**link：** 超链接显示	cstlink：自定义链接	checkbox：勾选框 1:勾选0:不勾选	
 
-&nbsp;&nbsp;&nbsp;&nbsp;email：邮箱链接 date：时间格式 maxLength：最大长度
+&nbsp;&nbsp;&nbsp;&nbsp;**email：** 邮箱链接 date：时间格式 maxLength：最大长度
 
-&nbsp;** button一些参数说明： **
+&nbsp;**button一些参数说明：**
 
-&nbsp;&nbsp;** 按钮类型: **链接，按钮；链接填url，按钮填javascript函数
+&nbsp;&nbsp;**按钮类型:** 链接，按钮；链接填url，按钮填javascript函数
 
 6. 拖动你想查询或显示的字段布局，完成列表
+![](https://github.com/asyuanbo/clapton/blob/master/docs/u6.jpg)
 ### 列表功能说明
+![](https://github.com/asyuanbo/clapton/blob/master/docs/u7.jpg)
